@@ -1,0 +1,12 @@
+{
+  "name": "spot-invoice-line",
+  "version": "0.1.0",
+  "type": "InvoiceLine",
+  "standard": "EN 16931 invoice line (UBL 2.1 shape, JSON)",
+  "description": "Free-text invoice or quote line in any of 7 European languages to a valid EN 16931 style invoice line.",
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "prompt": "Invoice line: {text}\nJSON:",
+  "fields": ["item", "qty", "unit", "price", "cur", "vat"],
+  "max_new_tokens": 64,
+  "builder": "builder.py"
+}
