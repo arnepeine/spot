@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use SPOT, please cite the whitepaper."
+title: "SPOT: Single-purpose, output-typed micro experts"
+type: software
+authors:
+  - family-names: Peine
+    given-names: Arne
+version: 0.1.0
+date-released: 2026-12-03
+repository-code: "https://github.com/arnepeine/spot"
+keywords:
+  - small language models
+  - structured output
+  - information extraction
+  - micro experts
+preferred-citation:
+  type: report
+  title: "Single-purpose, output-typed micro experts: a general architecture for turning free text into valid typed data"
+  authors:
+    - family-names: Peine
+      given-names: Arne
+  year: 2026
+  month: 12
+  notes: "Whitepaper v0.1"

@@ -1,38 +1,169 @@
-# SPOT
+<p align="center">
+  <img src="assets/banner.svg" alt="SPOT: single-purpose, output-typed micro experts. Trains in 10 min. Runs in 100 ms." width="100%">
+</p>
 
-Single-purpose, output-typed micro experts. One tiny language model per output type: free text goes in, valid typed data comes out, on any CPU.
+<p align="center">
+  <a href="https://github.com/arnepeine/spot/stargazers"><img src="https://img.shields.io/github/stars/arnepeine/spot?style=flat-square&color=1A2FD6&labelColor=0A1466" alt="Stars"></a>
+  <a href="https://github.com/arnepeine/spot/network/members"><img src="https://img.shields.io/github/forks/arnepeine/spot?style=flat-square&color=1A2FD6&labelColor=0A1466" alt="Forks"></a>
+  <a href="https://github.com/arnepeine/spot/commits/main"><img src="https://img.shields.io/github/last-commit/arnepeine/spot?style=flat-square&color=1A2FD6&labelColor=0A1466" alt="Last commit"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-1A2FD6?style=flat-square&labelColor=0A1466" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/PyTorch-%E2%9C%93-1A2FD6?style=flat-square&labelColor=0A1466" alt="PyTorch">
+  <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Transformers-%E2%9C%93-1A2FD6?style=flat-square&labelColor=0A1466" alt="Transformers">
+  <img src="https://img.shields.io/badge/MLX-ready-1A2FD6?style=flat-square&labelColor=0A1466" alt="MLX ready">
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/model-135M%20params-3B55FF?style=flat-square&labelColor=0A1466" alt="135M parameters">
+  <img src="https://img.shields.io/badge/training-~10%20min-3B55FF?style=flat-square&labelColor=0A1466" alt="About 10 minutes training">
+  <img src="https://img.shields.io/badge/valid%20output-100%25-3B55FF?style=flat-square&labelColor=0A1466" alt="100% valid output">
+  <img src="https://img.shields.io/badge/runs%20on-CPU-3B55FF?style=flat-square&labelColor=0A1466" alt="Runs on CPU">
+  <img src="https://img.shields.io/badge/languages-21%20EU-3B55FF?style=flat-square&labelColor=0A1466" alt="21 EU languages">
+  <a href="https://github.com/arnepeine/spot/pulls"><img src="https://img.shields.io/badge/PRs-welcome-9CABFF?style=flat-square&labelColor=0A1466" alt="PRs welcome"></a>
+</p>
 
-A SPOT has three parts:
+<p align="center">
+  <b>One tiny language model per output type. Free text in, valid typed data out, on any CPU.</b>
+</p>
 
-1. **A small model** (135 million parameters in the examples) that reads free text in any language and fills a few compact fields.
-2. **A builder** that turns those fields into the full target format: JSON Schema, XML, EDI, HL7 FHIR.
-3. **A validator** that checks the result against the standard. The builder is total, so every answer passes, even when the model fails.
+<p align="center">
+  <a href="docs/spot-whitepaper-v0.1.pdf">Whitepaper</a> ·
+  <a href="TRAINING.md">Training guide</a> ·
+  <a href="examples/invoice_line">Example SPOT</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#citation">Cite</a>
+</p>
 
-A SPOT trains in about ten minutes on a laptop GPU and is small enough to load for one request and release right after.
+---
 
-## Start here
+## Why this is needed
 
-- **[TRAINING.md](TRAINING.md)**: train, check and run your own SPOT, step by step.
-- **[examples/invoice_line](examples/invoice_line)**: a complete SPOT for EN 16931 invoice lines in seven European languages, with a data generator.
+Most data work is turning messy text into clean records: an invoice line, a work order, a delivery address, a medication order. Today that job goes to large general language models with billions of parameters, a GPU or a cloud API, and output that still has to be checked and retried.
+
+That does not work where it matters most. Hospitals, public agencies and most European companies may not send their text to a cloud model. The machines that hold the data have no GPU. And a record that fails the schema breaks the next system in line.
+
+**SPOT does this one job locally, with a model small enough to train in ten minutes and run on the computer you already have.**
+
+## How it works
+
+<p align="center">
+  <img src="assets/pipeline.svg" alt="Free text, SPOT model, compact fields, deterministic builder, validator, valid output" width="100%">
+</p>
+
+A SPOT splits the job in two:
+
+| | Part | What it does |
+|---|---|---|
+| 🧠 | **Model** (learned) | A 135M language model reads the text in any language and fills a few compact fields. Nothing else. |
+| ⚙️ | **Builder** (code) | Turns the fields into the full target format: JSON Schema, XML, EDI, HL7 FHIR, UBL. |
+| ✅ | **Validator** (code) | Checks the result against the standard. |
+
+The builder is **total**: it accepts anything, even an empty answer, fills safe defaults and flags them for review. So every output is valid by construction. There are no retries, no repair loops and no constrained decoding.
+
+Because a SPOT is so small, it can be loaded for one request and released right after: **spawn, answer, vanish.** Many SPOTs, one per type, form a **swarm** that turns a whole document into structured records.
+
+## Highlights
+
+- ⚡ **Ten minutes to train** on a laptop GPU. One epoch, plain supervised fine-tuning.
+- 🪶 **135M parameters.** Fifty times smaller than the 7B model it matches or beats in the case study.
+- 🔒 **Runs locally**, on a CPU. No data leaves the building.
+- ✅ **100% valid output**, by construction, whatever the model does.
+- 🌍 **Multilingual.** The medication case study covers 21 EU languages and 10,000 brand names.
+- 🧩 **Any schema.** If it has a schema, it can have a SPOT.
+
+## Quickstart
 
 ```bash
+git clone https://github.com/arnepeine/spot.git && cd spot
 pip install -r requirements.txt
+
+# 1. make example data (7 languages, EN 16931 invoice lines)
 python examples/invoice_line/generate.py --n 6000 --out data/invoice_line
+
+# 2. train
 python -m spot.train --spot examples/invoice_line --data data/invoice_line/train.jsonl --out models/spot-invoice-line
+
+# 3. check
 python -m spot.evaluate --spot examples/invoice_line --model models/spot-invoice-line --data data/invoice_line/test.jsonl
-python -m spot.run --spot examples/invoice_line --model models/spot-invoice-line "3 Std Montage à 85,00 € zzgl. 19% MwSt"
+
+# 4. run
+python -m spot.run --spot examples/invoice_line --model models/spot-invoice-line "12 Kartons Kopierpapier A4 je 4,90 € zzgl. 19% MwSt"
 ```
 
-## Layout
+<!--EXAMPLE-->
+
+## Results
+
+### Case study: SPOT-Medication
+
+Free-text ICU medication orders to HL7 FHIR R4 `MedicationRequest`. 400 real orders with added noise, same laptop, fair scoring.
+
+| Field | **SPOT** 135M | Qwen2.5 7B, five-shot |
+|---|:---:|:---:|
+| Drug | 90.8% | 91.0% |
+| Dose | **94.2%** | 83.4% |
+| Route | **98.7%** | 94.1% |
+| Timing | **97.3%** | 93.5% |
+| As needed | **95.3%** | 91.5% |
+| Valid FHIR | **100%** | 100% |
+| Time per order | **0.37 s** | 0.99 s |
+
+Against a rule-based parser on all 2,416 noisy test orders, the share of orders with every field right goes from 42.2% to 78.2%. Training took 7 minutes on 15,198 orders.
+
+<!--INVOICE-->
+
+The medication model was trained on credentialed clinical data (eICU), so its data and weights are not in this repository. The [whitepaper](docs/spot-whitepaper-v0.1.pdf) has the full method, the related work and the limitations.
+
+## Build your own
+
+Every SPOT is one folder:
 
 ```
-spot/            training, evaluation and runtime, shared by every SPOT
-examples/<type>/ manifest.json, builder.py (build + validate), generate.py
-TRAINING.md      the guide
+examples/<your_type>/
+├── manifest.json   # name, base model, prompt, fields
+├── builder.py      # build(text, fields) and validate(output)
+└── generate.py     # optional: synthetic training data
 ```
 
-## Background
+The **[training guide](TRAINING.md)** walks through all of it, from the manifest to an 8-bit MLX model.
 
-The architecture and the first case study (SPOT-Medication, free-text medication orders to HL7 FHIR) are described in the whitepaper on the project site. The medication model was trained on credentialed clinical data, so neither its data nor its weights are part of this repository.
+## Roadmap
 
-SPOT is a project by Arne Peine.
+- [x] SPOT-Medication: free text to FHIR `MedicationRequest`
+- [x] Training, evaluation and runtime for any schema
+- [x] Example SPOT: EN 16931 invoice lines in 7 languages
+- [ ] Spotlight: the orchestrator that routes passages to SPOTs
+- [ ] SPOT swarms with a shared base and one LoRA adapter per type
+- [ ] SPOT Hub: download a SPOT by type
+- [ ] SPOTs on European base models
+- [ ] More types: delivery address, work order, allergy, lab order
+
+Want a type that is not on the list? [Propose a SPOT](https://github.com/arnepeine/spot/issues/new?template=new-spot.md).
+
+## Star history
+
+<a href="https://star-history.com/#arnepeine/spot&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=arnepeine/spot&type=Date&theme=dark">
+    <img alt="Star history chart" src="https://api.star-history.com/svg?repos=arnepeine/spot&type=Date">
+  </picture>
+</a>
+
+## Citation
+
+```bibtex
+@techreport{peine2026spot,
+  title  = {Single-purpose, output-typed micro experts: a general architecture
+            for turning free text into valid typed data},
+  author = {Peine, Arne},
+  year   = {2026},
+  month  = {12},
+  note   = {Whitepaper v0.1},
+  url    = {https://github.com/arnepeine/spot}
+}
+```
+
+---
+
+<p align="center">
+  <img src="assets/logo.svg" width="48" alt=""><br>
+  SPOT is a project by Arne Peine.
+</p>
