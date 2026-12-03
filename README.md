@@ -30,6 +30,10 @@
   <a href="#citation">Cite</a>
 </p>
 
+<p align="center">
+  <img src="assets/demo.svg" alt="Terminal: generate data, train a SPOT in 9.8 minutes, run it on German and Polish invoice lines, valid EN 16931 output" width="85%">
+</p>
+
 ---
 
 > [!IMPORTANT]
@@ -134,7 +138,24 @@ python -m spot.evaluate --spot examples/invoice_line --model models/spot-invoice
 python -m spot.run --spot examples/invoice_line --model models/spot-invoice-line "12 Kartons Kopierpapier A4 je 4,90 € zzgl. 19% MwSt"
 ```
 
-<!--EXAMPLE-->
+What comes out of `spot.run` for one line:
+
+```json
+{
+  "text": "Fliesen verlegen 14 qm à 38,50 EUR zzgl. 19 % USt",
+  "fields": {"item": "Fliesen verlegen", "qty": 14, "unit": "MTK", "price": 38.5, "cur": "EUR", "vat": 19},
+  "output": {
+    "ID": "1",
+    "Note": "Fliesen verlegen 14 qm à 38,50 EUR zzgl. 19 % USt",
+    "InvoicedQuantity": {"value": 14.0, "unitCode": "MTK"},
+    "LineExtensionAmount": {"value": 539.0, "currencyID": "EUR"},
+    "Item": {"Name": "Fliesen verlegen", "ClassifiedTaxCategory": {"ID": "S", "Percent": 19.0, "TaxScheme": {"ID": "VAT"}}},
+    "Price": {"PriceAmount": {"value": 38.5, "currencyID": "EUR"}}
+  },
+  "valid": true,
+  "errors": []
+}
+```
 
 ## Results
 
@@ -154,7 +175,17 @@ Free-text ICU medication orders to HL7 FHIR R4 `MedicationRequest`. 400 real ord
 
 Against a rule-based parser on all 2,416 noisy test orders, the share of orders with every field right goes from 42.2% to 78.2%. Training took 7 minutes on 15,198 orders.
 
-<!--INVOICE-->
+### Example SPOT: invoice lines
+
+The example in this repository, trained from scratch on a laptop while a second training job shared the GPU.
+
+| | |
+|---|---|
+| Training | 6,000 generated lines, 7 languages, 375 steps, **9.8 min** |
+| Generated test set (300 lines) | **100%** on every field, 100% valid |
+| Hand-written lines, phrasings not in the generator | **6 of 6** right, 6 of 6 valid |
+
+The generated test set shares its vocabulary with the training data, so it shows that the SPOT learned the job, not how it does on real invoices. Bring real lines before you rely on it.
 
 The medication model was trained on credentialed clinical data (eICU), so its data and weights are not in this repository. The [whitepaper](docs/spot-whitepaper-v0.1.pdf) has the full method, the related work and the limitations.
 
