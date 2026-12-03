@@ -34,7 +34,7 @@
 
 > [!IMPORTANT]
 > **We propose a new class of language models: SPOTs, tiny micro experts that each do exactly one job.**
-> Instead of one huge model that does everything, you train one 135M model per output type and let code guarantee the format.
+> Every SPOT sits on a **domain base model**: a small model pretrained once for an industry (health, finance, logistics, manufacturing). On top of that base, a new expert for one output type trains in minutes.
 > This repository is the **first implementation** of the SPOT architecture: training, evaluation and runtime, plus a complete example.
 
 ## Why this is needed
@@ -44,6 +44,21 @@ Most data work is turning messy text into clean records: an invoice line, a work
 That does not work where it matters most. Hospitals, public agencies and most European companies may not send their text to a cloud model. The machines that hold the data have no GPU. And a record that fails the schema breaks the next system in line.
 
 **SPOT does this one job locally, with a model small enough to train in ten minutes and run on the computer you already have.**
+
+## Domain base, then experts
+
+<p align="center">
+  <img src="assets/layers.svg" alt="Four domain base models (health, finance, logistics, industry), each carrying several SPOT experts" width="100%">
+</p>
+
+SPOTs come in two layers.
+
+1. **The domain base model** is pretrained once per industry. It knows the language of the field: drug names and dosing shorthand in health, VAT rules and unit codes in finance, part numbers and fault codes in manufacturing. This is the expensive step, and it happens once.
+2. **The experts** are fine-tuned on top of that base, one per output type. Because the base already knows the domain, an expert needs only a few thousand examples and about ten minutes of training. Experts from the same base can share it in memory and differ only in a small adapter.
+
+A new team does not start from zero. It picks the base for its industry and trains its own expert the same afternoon.
+
+In this first release, the examples start from the general SmolLM2-135M-Instruct; domain bases for health and finance are next on the roadmap.
 
 ## How it works
 
@@ -55,7 +70,7 @@ A SPOT splits the job in two:
 
 | | Part | What it does |
 |---|---|---|
-| 🧠 | **Model** (learned) | A 135M language model reads the text in any language and fills a few compact fields. Nothing else. |
+| 🧠 | **Model** (learned) | A 135M expert, fine-tuned on the domain base, reads the text in any language and fills a few compact fields. Nothing else. |
 | ⚙️ | **Builder** (code) | Turns the fields into the full target format: JSON Schema, XML, EDI, HL7 FHIR, UBL. |
 | ✅ | **Validator** (code) | Checks the result against the standard. |
 
@@ -65,7 +80,8 @@ Because a SPOT is so small, it can be loaded for one request and released right 
 
 ## Highlights
 
-- ⚡ **Ten minutes to train** on a laptop GPU. One epoch, plain supervised fine-tuning.
+- 🏗️ **Domain base, then experts.** Pretrain once per industry, then add experts in minutes.
+- ⚡ **Ten minutes to train** an expert on a laptop GPU. One epoch, plain supervised fine-tuning.
 - 🪶 **135M parameters.** Fifty times smaller than the 7B model it matches or beats in the case study.
 - 🔒 **Runs locally**, on a CPU. No data leaves the building.
 - ✅ **100% valid output**, by construction, whatever the model does.
@@ -80,7 +96,7 @@ Because a SPOT is so small, it can be loaded for one request and released right 
 | Hardware | **any CPU** | GPU or cloud API |
 | Data leaves the building | **never** | usually |
 | Valid output | **100%, by construction** | mostly, with retries |
-| Training a new type | **~10 min on a laptop** | prompt engineering, or hours on GPUs |
+| Training a new type | **~10 min on a laptop**, on top of the domain base | prompt engineering, or hours on GPUs |
 | Lifetime | **spawn, answer, vanish** | always-on model server |
 | Jobs | **one, done well** | everything |
 
@@ -161,7 +177,8 @@ The **[training guide](TRAINING.md)** walks through all of it, from the manifest
 - [x] Training, evaluation and runtime for any schema
 - [x] Example SPOT: EN 16931 invoice lines in 7 languages
 - [ ] Spotlight: the orchestrator that routes passages to SPOTs
-- [ ] SPOT swarms with a shared base and one LoRA adapter per type
+- [ ] Domain base models: SPOT-Base Health, SPOT-Base Finance
+- [ ] SPOT swarms with a shared domain base and one LoRA adapter per expert
 - [ ] SPOT Hub: download a SPOT by type
 - [ ] SPOTs on European base models
 - [ ] More types: delivery address, work order, allergy, lab order

@@ -2,6 +2,12 @@
 
 A SPOT is one small language model that does one job: read free text and fill one typed structure. Code then turns that structure into the target format and checks it. This guide takes you from nothing to a working SPOT in about ten minutes of training.
 
+## Domain base and experts
+
+Every SPOT has two layers. The **domain base model** is pretrained once for an industry and knows its language: terms, abbreviations, codes, the way people write in that field. The **expert** is what you train here: a short fine-tune of that base for one output type. Because the base already knows the domain, the expert needs only a few thousand examples and about ten minutes.
+
+You choose the base in the manifest (`base_model`). Use the domain base for your industry when one exists. This first release starts from the general SmolLM2-135M-Instruct, which already works well for a single type; a domain base makes each new expert faster to train and more accurate on rare terms.
+
 The worked example is `examples/invoice_line`, which reads invoice lines in seven European languages and returns EN 16931 style invoice lines. Copy that folder to start your own.
 
 ## What you need
@@ -19,7 +25,7 @@ pip install -r requirements.txt
 
 ## 1. Write the manifest
 
-Every SPOT has a `manifest.json`. It names the job, the base model, the prompt and the fields the model has to fill.
+Every SPOT has a `manifest.json`. It names the job, the domain base model it builds on, the prompt and the fields the model has to fill.
 
 ```json
 {
@@ -84,7 +90,7 @@ python examples/invoice_line/generate.py --n 6000 --out data/invoice_line
 python -m spot.train --spot examples/invoice_line --data data/invoice_line/train.jsonl --out models/spot-invoice-line
 ```
 
-This fine-tunes the base model on your pairs, with the loss on the target only. One epoch at batch size 16 and learning rate 1e-4 is the default. On an Apple laptop GPU, 6,000 examples take a few minutes and 15,000 take about seven. The loss falls quickly; a final loss well below 0.05 is normal.
+This fine-tunes the domain base model into your expert, on your pairs, with the loss on the target only. One epoch at batch size 16 and learning rate 1e-4 is the default. On an Apple laptop GPU, 6,000 examples take a few minutes and 15,000 take about seven. The loss falls quickly; a final loss well below 0.05 is normal.
 
 The folder you get contains the weights, the tokenizer and `spot.json` with the manifest, the training settings and the loss curve.
 
