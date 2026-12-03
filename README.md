@@ -6,14 +6,12 @@
   <a href="https://github.com/arnepeine/spot/stargazers"><img src="https://img.shields.io/github/stars/arnepeine/spot?style=flat-square&color=1A2FD6&labelColor=0A1466" alt="Stars"></a>
   <a href="https://github.com/arnepeine/spot/network/members"><img src="https://img.shields.io/github/forks/arnepeine/spot?style=flat-square&color=1A2FD6&labelColor=0A1466" alt="Forks"></a>
   <a href="https://github.com/arnepeine/spot/commits/main"><img src="https://img.shields.io/github/last-commit/arnepeine/spot?style=flat-square&color=1A2FD6&labelColor=0A1466" alt="Last commit"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-1A2FD6?style=flat-square&labelColor=0A1466" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/PyTorch-%E2%9C%93-1A2FD6?style=flat-square&labelColor=0A1466" alt="PyTorch">
-  <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Transformers-%E2%9C%93-1A2FD6?style=flat-square&labelColor=0A1466" alt="Transformers">
-  <img src="https://img.shields.io/badge/MLX-ready-1A2FD6?style=flat-square&labelColor=0A1466" alt="MLX ready">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1A2FD6?style=flat-square&labelColor=0A1466" alt="Apache 2.0"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/model-135M%20params-3B55FF?style=flat-square&labelColor=0A1466" alt="135M parameters">
   <img src="https://img.shields.io/badge/training-~10%20min-3B55FF?style=flat-square&labelColor=0A1466" alt="About 10 minutes training">
+  <img src="https://img.shields.io/badge/inference-~100%20ms-3B55FF?style=flat-square&labelColor=0A1466" alt="About 100 ms inference">
   <img src="https://img.shields.io/badge/valid%20output-100%25-3B55FF?style=flat-square&labelColor=0A1466" alt="100% valid output">
   <img src="https://img.shields.io/badge/runs%20on-CPU-3B55FF?style=flat-square&labelColor=0A1466" alt="Runs on CPU">
   <img src="https://img.shields.io/badge/languages-21%20EU-3B55FF?style=flat-square&labelColor=0A1466" alt="21 EU languages">
@@ -33,6 +31,11 @@
 </p>
 
 ---
+
+> [!IMPORTANT]
+> **We propose a new class of language models: SPOTs, tiny micro experts that each do exactly one job.**
+> Instead of one huge model that does everything, you train one 135M model per output type and let code guarantee the format.
+> This repository is the **first implementation** of the SPOT architecture: training, evaluation and runtime, plus a complete example.
 
 ## Why this is needed
 
@@ -68,6 +71,33 @@ Because a SPOT is so small, it can be loaded for one request and released right 
 - ✅ **100% valid output**, by construction, whatever the model does.
 - 🌍 **Multilingual.** The medication case study covers 21 EU languages and 10,000 brand names.
 - 🧩 **Any schema.** If it has a schema, it can have a SPOT.
+
+## SPOT vs. a general LLM
+
+| | **SPOT** | General LLM |
+|---|:---:|:---:|
+| Parameters | **135M** | 7B to 1T+ |
+| Hardware | **any CPU** | GPU or cloud API |
+| Data leaves the building | **never** | usually |
+| Valid output | **100%, by construction** | mostly, with retries |
+| Training a new type | **~10 min on a laptop** | prompt engineering, or hours on GPUs |
+| Lifetime | **spawn, answer, vanish** | always-on model server |
+| Jobs | **one, done well** | everything |
+
+## One SPOT per type
+
+If it has a schema, it can have a SPOT.
+
+| | Type | Standard | Status |
+|---|---|---|---|
+| 💊 | Medication order | HL7 FHIR `MedicationRequest` | ✅ case study |
+| 🧾 | Invoice line | EN 16931 / UBL | ✅ [example](examples/invoice_line) |
+| 📦 | Delivery address | UPU S42 | 🔜 |
+| 🛠️ | Maintenance work order | ISO 14224 | 🔜 |
+| 🧪 | Lab order | HL7 FHIR `ServiceRequest` | 🔜 |
+| ⚠️ | Allergy | HL7 FHIR `AllergyIntolerance` | 🔜 |
+| 🎫 | Support ticket | your JSON Schema | 💡 |
+| 📄 | Contract clause | your JSON Schema | 💡 |
 
 ## Quickstart
 
