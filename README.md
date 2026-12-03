@@ -38,7 +38,7 @@
 
 > [!IMPORTANT]
 > **We propose a new class of language models: SPOTs, tiny micro experts that each do exactly one job.**
-> Every SPOT sits on a **domain base model**: a small model pretrained once for an industry (health, finance, logistics, manufacturing). On top of that base, a new expert for one output type trains in minutes.
+> Every SPOT sits on a **multilingual domain base model**: a small model pretrained once for an industry (health, finance, logistics, manufacturing) in many languages. On top of that base, a new expert for one output type trains in minutes.
 > This repository is the **first implementation** of the SPOT architecture: training, evaluation and runtime, plus a complete example.
 
 ## Why this is needed
@@ -52,12 +52,12 @@ That does not work where it matters most. Hospitals, public agencies and most Eu
 ## Domain base, then experts
 
 <p align="center">
-  <img src="assets/layers.svg" alt="Four domain base models (health, finance, logistics, industry), each carrying several SPOT experts" width="100%">
+  <img src="assets/layers.svg" alt="Four multilingual domain base models (health, finance, logistics, industry), each carrying several SPOT experts" width="100%">
 </p>
 
 SPOTs come in two layers.
 
-1. **The domain base model** is pretrained once per industry. It knows the language of the field: drug names and dosing shorthand in health, VAT rules and unit codes in finance, part numbers and fault codes in manufacturing. This is the expensive step, and it happens once.
+1. **The domain base model** is pretrained once per industry, and it is multilingual. It knows the language of the field across Europe's languages: drug names and dosing shorthand in health, VAT rules and unit codes in finance, part numbers and fault codes in manufacturing. This is the expensive step, and it happens once.
 2. **The experts** are fine-tuned on top of that base, one per output type. Because the base already knows the domain, an expert needs only a few thousand examples and about ten minutes of training. Experts from the same base can share it in memory and differ only in a small adapter.
 
 A new team does not start from zero. It picks the base for its industry and trains its own expert the same afternoon.
@@ -84,7 +84,7 @@ Because a SPOT is so small, it can be loaded for one request and released right 
 
 ## Highlights
 
-- 🏗️ **Domain base, then experts.** Pretrain once per industry, then add experts in minutes.
+- 🏗️ **Domain base, then experts.** Pretrain one multilingual base per industry, then add experts in minutes.
 - ⚡ **Ten minutes to train** an expert on a laptop GPU. One epoch, plain supervised fine-tuning.
 - 🪶 **135M parameters.** Fifty times smaller than the 7B model it matches or beats in the case study.
 - 🔒 **Runs locally**, on a CPU. No data leaves the building.
@@ -208,7 +208,7 @@ The **[training guide](TRAINING.md)** walks through all of it, from the manifest
 - [x] Training, evaluation and runtime for any schema
 - [x] Example SPOT: EN 16931 invoice lines in 7 languages
 - [ ] Spotlight: the orchestrator that routes passages to SPOTs
-- [ ] Domain base models: SPOT-Base Health, SPOT-Base Finance
+- [ ] Multilingual domain base models: SPOT-Base Health, SPOT-Base Finance
 - [ ] SPOT swarms with a shared domain base and one LoRA adapter per expert
 - [ ] SPOT Hub: download a SPOT by type
 - [ ] SPOTs on European base models

@@ -4,7 +4,7 @@ A SPOT is one small language model that does one job: read free text and fill on
 
 ## Domain base and experts
 
-Every SPOT has two layers. The **domain base model** is pretrained once for an industry and knows its language: terms, abbreviations, codes, the way people write in that field. The **expert** is what you train here: a short fine-tune of that base for one output type. Because the base already knows the domain, the expert needs only a few thousand examples and about ten minutes.
+Every SPOT has two layers. The **domain base model** is pretrained once for an industry, in many languages, and knows how that field writes: terms, abbreviations, codes, in German as well as in Polish or Italian. Every expert on top inherits that, so one expert serves all languages of its base. The **expert** is what you train here: a short fine-tune of that base for one output type. Because the base already knows the domain, the expert needs only a few thousand examples and about ten minutes.
 
 You choose the base in the manifest (`base_model`). Use the domain base for your industry when one exists. This first release starts from the general SmolLM2-135M-Instruct, which already works well for a single type; a domain base makes each new expert faster to train and more accurate on rare terms.
 
