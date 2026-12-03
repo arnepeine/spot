@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="SPOT: single-purpose, output-typed micro experts. Trains in 10 min. Runs in 100 ms." width="100%">
+  <img src="assets/banner.svg" alt="SPOT: single-purpose, output-typed micro experts. Trains in 10 min. Runs in 100 ms. Open source, multilingual, European." width="100%">
 </p>
 
 <p align="center">
@@ -19,7 +19,8 @@
 </p>
 
 <p align="center">
-  <b>One tiny language model per output type. Free text in, valid typed data out, on any CPU.</b>
+  <b>Trains in 10 minutes. Runs in 100 ms. Open source, multilingual, European.</b><br>
+  One tiny language model per output type. Free text in, valid typed data out, on any CPU.
 </p>
 
 <p align="center">
